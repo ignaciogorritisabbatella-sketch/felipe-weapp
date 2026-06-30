@@ -19,7 +19,6 @@ export default function Header() {
           <span className="orbit"></span>
           <span className="moon"></span>
         </div>
-        <div className="scratch-block">cuando empiece</div>
       </div>
     </header>
   );

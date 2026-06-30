@@ -1,5 +1,4 @@
 ﻿import type { Message } from "../lib/types";
-import PepecitoCharacter from "./PepecitoCharacter";
 
 type Props = {
   message: Message;
@@ -7,12 +6,11 @@ type Props = {
 
 export default function MessageBubble({ message }: Props) {
   return (
-    <div className={`bubble ${message.role}`}>
-      <strong>
-        {message.role === "assistant" && <PepecitoCharacter size="small" />}
-        {message.role === "user" ? "Tú" : "PEPECITO"}:
-      </strong>
-      <span>{message.text}</span>
+    <div className={`message-row ${message.role}`}>
+      <div className={`bubble ${message.role}`}>
+        <strong>{message.role === "user" ? "Tú" : "PEPECITO"}:</strong>
+        <span>{message.text}</span>
+      </div>
     </div>
   );
 }

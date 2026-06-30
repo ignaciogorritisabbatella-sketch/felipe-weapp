@@ -5,6 +5,7 @@ import TopicBoard from "./components/TopicBoard";
 import IdeaBoard from "./components/IdeaBoard";
 import ChatWindow from "./components/ChatWindow";
 import Composer from "./components/Composer";
+import AccessGate from "./components/AccessGate";
 import { sendMessage } from "./lib/api";
 import type { Topic } from "./data/topics";
 import type { Message } from "./lib/types";
@@ -12,6 +13,7 @@ import type { Message } from "./lib/types";
 type View = "home" | "ideas" | "chat";
 
 export default function App() {
+  const [accessCode, setAccessCode] = useState(() => sessionStorage.getItem("pepecito-access-code") || "");
   const [view, setView] = useState<View>("home");
   const [selectedTopic, setSelectedTopic] = useState<Topic | null>(null);
   const [messages, setMessages] = useState<Message[]>([
@@ -23,6 +25,22 @@ export default function App() {
   ]);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  function unlock(code: string) {
+    sessionStorage.setItem("pepecito-access-code", code);
+    setAccessCode(code);
+  }
+
+  function resetChat() {
+    setConversationId(null);
+    setMessages([
+      {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        text: "Empezamos de nuevo. Dime qué quieres aprender y te ayudo paso a paso."
+      }
+    ]);
+  }
 
   function chooseTopic(topic: Topic) {
     setSelectedTopic(topic);
@@ -53,7 +71,7 @@ export default function App() {
     setLoading(true);
 
     try {
-      const res = await sendMessage(text, conversationId);
+      const res = await sendMessage(text, conversationId, accessCode);
       setConversationId(res.conversationId);
       setMessages((prev) => [
         ...prev,
@@ -71,6 +89,14 @@ export default function App() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (!accessCode) {
+    return (
+      <div className="app-shell">
+        <AccessGate onUnlock={unlock} />
+      </div>
+    );
   }
 
   return (
@@ -98,10 +124,13 @@ export default function App() {
             <button className="back-button" type="button" onClick={backToIdeas}>
               {selectedTopic ? "Volver a ideas" : "Volver a temas"}
             </button>
-            <div>
+            <div className="chat-title">
               <span className="pixel-chip">Chat con agente</span>
               <h1>{selectedTopic ? selectedTopic.title : "PEPECITO"}</h1>
             </div>
+            <button className="reset-button" type="button" onClick={resetChat} disabled={loading}>
+              Nuevo chat
+            </button>
           </div>
           <section className="chat-panel" aria-label="Chat con PEPECITO">
             <QuickActions onSelect={handleSend} disabled={loading} />

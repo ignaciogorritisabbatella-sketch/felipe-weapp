@@ -16,16 +16,25 @@ export default function Composer({ onSend, disabled }: Props) {
     setValue("");
   }
 
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+    }
+  }
+
   return (
     <form className="composer" onSubmit={submit}>
-      <input
+      <textarea
         value={value}
         onChange={(e) => setValue(e.target.value)}
+        onKeyDown={handleKeyDown}
         placeholder="Escribe tu pregunta..."
         disabled={disabled}
+        rows={2}
       />
       <button type="submit" disabled={disabled}>
-        Enviar
+        {disabled ? "Espera" : "Enviar"}
       </button>
     </form>
   );

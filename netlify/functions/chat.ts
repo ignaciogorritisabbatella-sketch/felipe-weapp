@@ -6,10 +6,20 @@ export const handler: Handler = async (event) => {
   }
 
   try {
-    const { message, conversationId } = JSON.parse(event.body || "{}");
+    const { message, conversationId, accessCode } = JSON.parse(event.body || "{}");
 
     if (!message || typeof message !== "string") {
       return json(400, { error: "Missing message" });
+    }
+
+    const expectedCode = process.env.ACCESS_CODE;
+
+    if (!expectedCode) {
+      return json(500, { error: "Missing ACCESS_CODE" });
+    }
+
+    if (typeof accessCode !== "string" || accessCode !== expectedCode) {
+      return json(401, { error: "Invalid access code" });
     }
 
     const apiKey = process.env.OPENAI_API_KEY;
